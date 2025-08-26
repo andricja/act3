@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Task Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .board {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      gap: 20px;
+    }
+
+    .column {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 250px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .column h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .task {
+      background: #fafafa;
+      border-left: 5px solid #4CAF50;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .low { border-left: 5px solid blue; }
+    .medium { border-left: 5px solid orange; }
+    .high { border-left: 5px solid red; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .modal button {
+      margin: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interactive Task Manager</h1>
+
+  <input type="text" id="taskInput" placeholder="Enter task">
+  <select id="priority">
+    <option value="low">Low Priority</option>
+    <option value="medium">Medium Priority</option>
+    <option value="high">High Priority</option>
+  </select>
+  <button onclick="addTask()">Add Task</button>
+  <br>
+  <input type="text" id="searchInput" placeholder="Search tasks..." onkeyup="searchTask()">
+  <button onclick="clearSearch()">Clear</button>
+
+  <div class="board">
+    <div class="column" id="todo">
+      <h2>To Do</h2>
+    </div>
+    <div class="column" id="inprogress">
+      <h2>In Progress</h2>
+    </div>
+    <div class="column" id="done">
+      <h2>Done</h2>
+    </div>
+  </div>
+
+  <div class="modal" id="taskModal">
+    <div class="modal-content">
+      <p id="modalText"></p>
+      <div id="modalButtons"></div>
+    </div>
+  </div>
+
+  <script>
+    let selectedTask = null;
+
+    function addTask() {
+      let taskText = document.getElementById("taskInput").value;
+      let priority = document.getElementById("priority").value;
+      if (taskText === "") return;
+
+      let task = document.createElement("div");
+      task.className = "task " + priority;
+      task.innerText = taskText;
+
+      task.onclick = function () {
+        selectedTask = task;
+        openModal(task);
+      };
+
+      document.getElementById("todo").appendChild(task);
+      document.getElementById("taskInput").value = "";
+    }
+
+    function openModal(task) {
+      let currentColumn = task.parentElement.id;
+      let modalText = document.getElementById("modalText");
+      let modalButtons = document.getElementById("modalButtons");
+      modalButtons.innerHTML = ""; 
+
+      if (currentColumn === "todo") {
+        modalText.innerText = 'Move this task to "In Progress"?';
+        modalButtons.innerHTML = `
+          <button onclick="confirmMove('inprogress')">OK</button>
+          <button onclick="closeModal()">Cancel</button>
+        `;
+      } else if (currentColumn === "inprogress") {
+        modalText.innerText = 'Move this task to "Done"?';
+        modalButtons.innerHTML = `
+          <button onclick="confirmMove('done')">OK</button>
+          <button onclick="closeModal()">Cancel</button>
+        `;
+      } else {
+        modalText.innerText = 'This task is done. What do you want to do?';
+        modalButtons.innerHTML = `
+          <button onclick="closeModal()">Save</button>
+          <button onclick="deleteTask()">Delete</button>
+        `;
+      }
+
+      document.getElementById("taskModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("taskModal").style.display = "none";
+      selectedTask = null;
+    }
+
+    function confirmMove(nextColumnId) {
+      if (!selectedTask) return;
+      document.getElementById(nextColumnId).appendChild(selectedTask);
+      closeModal();
+    }
+
+    function deleteTask() {
+      if (selectedTask) {
+        selectedTask.remove();
+      }
+      closeModal();
+    }
+
+    function searchTask() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let tasks = document.querySelectorAll(".task");
+      tasks.forEach(task => {
+        if (task.innerText.toLowerCase().includes(input)) {
+          task.style.display = "block";
+        } else {
+          task.style.display = "none";
+        }
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      let tasks = document.querySelectorAll(".task");
+      tasks.forEach(task => task.style.display = "block");
+    }
+  </script>
+</body>
+</html>
